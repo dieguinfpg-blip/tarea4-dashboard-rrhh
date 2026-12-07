@@ -126,6 +126,7 @@ with validar:
 
 with hallazgos:
     st.header("Hallazgos del conjunto completo")
+        st.write("En los datos analizados, las personas con cargos de mayor nivel tendian a ganar mas al mes. Para revisar esta diferencia, Recursos Humanos puede comparar los ingresos de personas del mismo departamento y con experiencia similar. Asi podra ver si el patron tambien aparece entre empleados con trayectorias comparables.")
     st.subheader("¿Qué analicé?")
     st.write(f"En el archivo hay {len(df):,} registros completos de empleados. El análisis compara el ingreso mensual de quienes salieron y quienes permanecieron. También permite explorar cómo se distribuye el personal entre departamentos y cómo cambia el ingreso a lo largo de la trayectoria laboral.")
     st.subheader("¿Qué encontré?")
