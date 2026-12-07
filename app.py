@@ -28,7 +28,8 @@ def cargar_datos():
 
 @st.cache_data
 def prueba_t_global(salieron, siguen):
-    return ttest_ind(salieron, siguen, equal_var=True)
+        resultado = ttest_ind(salieron, siguen, equal_var=True)
+    return float(resultado.statistic), float(resultado.pvalue)
 
 
 st.set_page_config(page_title="Rotación de personal", layout="wide")
