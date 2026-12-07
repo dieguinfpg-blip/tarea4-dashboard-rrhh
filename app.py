@@ -1,35 +1,3 @@
-from io import BytesIO
-from pathlib import Path
-from urllib.error import URLError
-from urllib.request import urlopen
-from zipfile import BadZipFile, ZipFile
-
-import matplotlib.pyplot as plt
-from scipy.stats import ttest_ind
-import pandas as pd
-import streamlit as st
-
-
-CSV = "WA_Fn-UseC_-HR-Employee-Attrition.csv"
-URL = "https://www.kaggle.com/api/v1/datasets/download/pavansubhasht/ibm-hr-analytics-attrition-dataset"
-
-
-@st.cache_data
-def cargar_datos():
-    archivo = Path(__file__).with_name(CSV)
-    if archivo.exists():
-        return pd.read_csv(archivo)
-    with urlopen(URL, timeout=15) as respuesta:
-        contenido = respuesta.read()
-    with ZipFile(BytesIO(contenido)) as datos:
-        with datos.open(CSV) as tabla:
-            return pd.read_csv(tabla)
-
-
-@st.cache_data
-def prueba_t_global(salieron, siguen):
-        resultado = ttest_ind(salieron, siguen, equal_var=True)
-    return float(resultado.statistic), float(resultado.pvalue)
 
 
 st.set_page_config(page_title="Rotación de personal", layout="wide")
@@ -136,3 +104,4 @@ with hallazgos:
     st.write("Una diferencia salarial entre ambos grupos puede orientar preguntas sobre la retención de talento. Los registros describen la situación de los empleados y por sí solos no permiten determinar qué motivó una salida individual.")
     st.subheader("¿Qué se recomendaría?")
     st.write("Antes de cambiar la política salarial, conviene comparar personas con responsabilidades y experiencia similares. Recursos humanos podría complementar esa revisión con entrevistas de salida para saber qué peso tuvieron la remuneración, las oportunidades de ascenso y las condiciones de trabajo en la decisión de cada persona.")
+
