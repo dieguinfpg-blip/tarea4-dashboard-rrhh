@@ -26,6 +26,11 @@ def cargar_datos():
             return pd.read_csv(tabla)
 
 
+@st.cache_data
+def prueba_t_global(salieron, siguen):
+    return ttest_ind(salieron, siguen, equal_var=True)
+
+
 st.set_page_config(page_title="Rotación de personal", layout="wide")
 st.title("Rotación de personal e ingresos")
 st.caption("IBM HR Analytics · Exploración de empleados por departamento y edad")
@@ -37,7 +42,13 @@ except (URLError, TimeoutError, OSError, BadZipFile, KeyError):
     archivo = st.file_uploader("Archivo de empleados", type="csv")
     if archivo is None:
         st.stop()
-    df = pd.read_csv(archivo)
+    try:
+        df = pd.read_csv(archivo)
+        if df.empty:
+            raise pd.errors.EmptyDataError("Sin registros")
+    except (pd.errors.EmptyDataError, pd.errors.ParserError, UnicodeDecodeError, OSError):
+        st.error("No se pudo leer el archivo. Comprueba que sea un CSV con datos y vuelve a subirlo.")
+        st.stop()
 
 columnas = ["Department", "Age", "MonthlyIncome", "Attrition", "TotalWorkingYears"]
 if not set(columnas).issubset(df.columns):
@@ -81,6 +92,7 @@ with explorar:
     st.dataframe(tabla, hide_index=True)
 
 with graficos:
+    st.caption(f"Empleados seleccionados: {len(grupo)}")
     if grupo.empty:
         st.info("Amplía el rango de edad o selecciona otro departamento para ver los gráficos.")
     else:
@@ -102,7 +114,7 @@ with validar:
     st.subheader("¿Difiere el ingreso medio entre quienes salieron y quienes permanecieron?")
     st.caption("Comparación global de los empleados del archivo, independiente de los filtros.")
     if min(len(salieron), len(siguen)) >= 2 and salieron.var() + siguen.var() > 0:
-        t, p = ttest_ind(salieron, siguen, equal_var=True)
+        t, p = prueba_t_global(salieron, siguen)
         st.write(f"Ingreso medio de quienes salieron: {salieron.mean():,.2f}. "
                  f"Ingreso medio de quienes permanecieron: {siguen.mean():,.2f}.")
         st.write("Los datos aportan evidencia de una diferencia entre los ingresos medios."
@@ -112,6 +124,7 @@ with validar:
         st.info("Se necesitan dos grupos con al menos dos empleados cada uno y variación en los ingresos.")
 
 with hallazgos:
+    st.header("Hallazgos del conjunto completo")
     st.subheader("¿Qué analicé?")
     st.write(f"En el archivo hay {len(df):,} registros completos de empleados. El análisis compara el ingreso mensual de quienes salieron y quienes permanecieron. También permite explorar cómo se distribuye el personal entre departamentos y cómo cambia el ingreso a lo largo de la trayectoria laboral.")
     st.subheader("¿Qué encontré?")
