@@ -94,3 +94,45 @@ with explorar:
 
 with graficos:
     st.caption(f"Empleados seleccionados: {len(grupo)}")
+    if grupo.empty:
+        st.info("Amplía el rango de edad o selecciona otro departamento para ver los gráficos.")
+    else:
+        st.subheader("Empleados por departamento")
+        st.bar_chart(tabla.Departamento.value_counts().rename("Empleados"))
+        st.subheader("Proporción que salió o permaneció")
+        fig, ax = plt.subplots(figsize=(5, 3))
+        conteo = tabla["Situación"].value_counts()
+        ax.pie(conteo, labels=conteo.index, autopct="%1.1f%%",
+               colors=[{"Salieron": "#cf6540", "Permanecieron": "#32748a"}[s] for s in conteo.index])
+        st.pyplot(fig)
+        plt.close(fig)
+        st.subheader("Ingreso mensual según los años de experiencia")
+        st.scatter_chart(tabla, x="Años de experiencia", y="Ingreso mensual", color="Situación")
+
+salieron = df.loc[df.Attrition == "Yes", "MonthlyIncome"]
+siguen = df.loc[df.Attrition == "No", "MonthlyIncome"]
+with validar:
+    st.subheader("¿Difiere el ingreso medio entre quienes salieron y quienes permanecieron?")
+    st.caption("Comparación global de los empleados del archivo, independiente de los filtros.")
+    if min(len(salieron), len(siguen)) >= 2 and salieron.var() + siguen.var() > 0:
+        t, p = prueba_t_global(salieron, siguen)
+        st.write(f"Ingreso medio de quienes salieron: {salieron.mean():,.2f}. "
+                 f"Ingreso medio de quienes permanecieron: {siguen.mean():,.2f}.")
+        st.write("Los datos aportan evidencia de una diferencia entre los ingresos medios."
+                 if p < 0.05 else "Con estos datos no se distingue una diferencia clara entre los ingresos medios.")
+        st.caption(f"Prueba t de dos muestras · t = {t:.4f} · p = {p:.3g}")
+    else:
+        st.info("Se necesitan dos grupos con al menos dos empleados cada uno y variación en los ingresos.")
+
+with hallazgos:
+    st.header("Hallazgos del conjunto completo")
+    st.subheader("¿Qué analicé?")
+    st.write(f"En el archivo hay {len(df):,} registros completos de empleados. El análisis compara el ingreso mensual de quienes salieron y quienes permanecieron. También permite explorar cómo se distribuye el personal entre departamentos y cómo cambia el ingreso a lo largo de la trayectoria laboral.")
+    st.subheader("¿Qué encontré?")
+    st.write(f"En el conjunto completo salieron {len(salieron)} personas y permanecieron {len(siguen)}. El gráfico de proporciones permite ver cuánto representa cada grupo dentro de la selección actual. El gráfico de experiencia muestra un punto por empleado y permite observar cuánto difieren los ingresos de personas con años de trabajo similares.")
+    if len(salieron) and len(siguen):
+        st.write(f"En promedio, quienes salieron tenían un ingreso mensual de {salieron.mean():,.2f}, frente a {siguen.mean():,.2f} entre quienes permanecieron.")
+    st.subheader("¿Qué significa?")
+    st.write("Una diferencia salarial entre ambos grupos puede orientar preguntas sobre la retención de talento. Los registros describen la situación de los empleados y por sí solos no permiten determinar qué motivó una salida individual.")
+    st.subheader("¿Qué se recomendaría?")
+    st.write("Antes de cambiar la política salarial, conviene comparar personas con responsabilidades y experiencia similares. Recursos humanos podría complementar esa revisión con entrevistas de salida para saber qué peso tuvieron la remuneración, las oportunidades de ascenso y las condiciones de trabajo en la decisión de cada persona.")
